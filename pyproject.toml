@@ -1,0 +1,22 @@
+# pyproject.toml
+[project]
+name = "workshop-whatsapp-funnel"
+version = "1.0.0"
+description = "Workshop funnel with WhatsApp notifications, reminders, and calling integration"
+requires-python = ">=3.11"
+
+dependencies = [
+    "fastapi>=0.117.1",
+    "uvicorn>=0.34.0",
+    "beanie>=2.0.0",
+    "motor>=3.7.0",
+    "apscheduler>=3.11.2",
+    "httpx>=0.28.0",
+    "python-dotenv>=1.1.0",
+    "pydantic>=2.11.0",
+    "pydantic-settings>=2.9.1",
+]
+
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"

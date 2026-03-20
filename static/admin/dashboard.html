@@ -1,0 +1,388 @@
+<!-- static/admin/dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workshop Funnel - Admin Dashboard</title>
+    <style>
+        :root {
+            --primary: #ff6b35;
+            --secondary: #4ecdc4;
+            --dark: #1a1a2e;
+            --light: #f5f5f5;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--dark) 0%, #16213e 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            margin-bottom: 16px;
+            color: var(--dark);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, var(--primary) 0%, #ff8f65 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-box.secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, #7ee8de 100%);
+        }
+
+        .stat-box.success {
+            background: linear-gradient(135deg, var(--success) 0%, #2ecc71 100%);
+        }
+
+        .stat-box h3 {
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+
+        .stat-box p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: var(--dark);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .login-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            min-width: 320px;
+        }
+
+        .login-box input {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        #loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login overlay -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-box">
+            <h2>🔐 Admin Login</h2>
+            <p style="margin: 10px 0; color: #666;">Workshop Funnel Dashboard</p>
+            <input type="text" id="username" placeholder="Username" />
+            <input type="password" id="password" placeholder="Password" />
+            <button class="btn btn-primary" onclick="login()" style="width:100%; margin-top:10px;">
+                Login
+            </button>
+            <p id="loginError" style="color: red; margin-top: 10px; display: none;">
+                Invalid credentials
+            </p>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>📊 Workshop Funnel Dashboard</h1>
+        <button class="btn btn-secondary" onclick="refreshData()">🔄 Refresh</button>
+    </div>
+
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats" id="statsContainer">
+            <div class="stat-box">
+                <h3 id="totalWorkshops">-</h3>
+                <p>Total Workshops</p>
+            </div>
+            <div class="stat-box secondary">
+                <h3 id="totalPurchases">-</h3>
+                <p>Total Purchases</p>
+            </div>
+            <div class="stat-box success">
+                <h3 id="totalConfirmed">-</h3>
+                <p>Confirmations Sent</p>
+            </div>
+        </div>
+
+        <!-- Workshops -->
+        <div class="card">
+            <h2>🎓 Workshops</h2>
+            <div id="workshopsTable">
+                <p id="loading">Loading...</p>
+            </div>
+        </div>
+
+        <!-- Recent Purchases -->
+        <div class="card">
+            <h2>💰 Recent Purchases</h2>
+            <div id="purchasesTable">
+                <p>Loading...</p>
+            </div>
+        </div>
+
+        <!-- Notification Log -->
+        <div class="card">
+            <h2>📬 Recent Notifications</h2>
+            <div id="notificationsTable">
+                <p>Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let adminUsername = sessionStorage.getItem('adminUsername') || null;
+        let adminPassword = sessionStorage.getItem('adminPassword') || null;
+
+        function getAuthHeader() {
+            return 'Basic ' + btoa(adminUsername + ':' + adminPassword);
+        }
+
+        async function login() {
+            adminUsername = document.getElementById('username').value;
+            adminPassword = document.getElementById('password').value;
+
+            try {
+                const res = await fetch('/admin/workshops', {
+                    headers: { 'Authorization': getAuthHeader() }
+                });
+
+                if (res.status === 401) {
+                    document.getElementById('loginError').style.display = 'block';
+                    return;
+                }
+
+                sessionStorage.setItem('adminUsername', adminUsername);
+                sessionStorage.setItem('adminPassword', adminPassword);
+                document.getElementById('loginOverlay').style.display = 'none';
+                refreshData();
+            } catch (e) {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        async function fetchAPI(url) {
+            const res = await fetch(url, {
+                headers: { 'Authorization': getAuthHeader() }
+            });
+            if (res.status === 401) {
+                sessionStorage.clear();
+                document.getElementById('loginOverlay').style.display = 'flex';
+                return null;
+            }
+            return await res.json();
+        }
+
+        async function refreshData() {
+            // Load workshops
+            const workshopsData = await fetchAPI('/admin/workshops');
+            if (workshopsData) {
+                document.getElementById('totalWorkshops').textContent = workshopsData.total;
+                renderWorkshops(workshopsData.workshops);
+            }
+
+            // Load purchases
+            const purchasesData = await fetchAPI('/admin/purchases?limit=20');
+            if (purchasesData) {
+                document.getElementById('totalPurchases').textContent = purchasesData.total;
+                const confirmed = purchasesData.purchases.filter(p => p.confirmation_sent).length;
+                document.getElementById('totalConfirmed').textContent = confirmed;
+                renderPurchases(purchasesData.purchases);
+            }
+
+            // Load notifications
+            const notifData = await fetchAPI('/admin/notifications?limit=20');
+            if (notifData) {
+                renderNotifications(notifData.notifications);
+            }
+        }
+
+        function renderWorkshops(workshops) {
+            if (!workshops || workshops.length === 0) {
+                document.getElementById('workshopsTable').innerHTML = '<p>No workshops found</p>';
+                return;
+            }
+            let html = '<table><tr><th>ID</th><th>Title</th><th>Date</th><th>Status</th></tr>';
+            workshops.forEach(w => {
+                const dt = new Date(w.workshop_datetime).toLocaleString();
+                const badge = w.is_active
+                    ? '<span class="badge badge-success">Active</span>'
+                    : '<span class="badge badge-danger">Inactive</span>';
+                html += `<tr><td>${w.workshop_id}</td><td>${w.title}</td><td>${dt}</td><td>${badge}</td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('workshopsTable').innerHTML = html;
+        }
+
+        function renderPurchases(purchases) {
+            if (!purchases || purchases.length === 0) {
+                document.getElementById('purchasesTable').innerHTML = '<p>No purchases found</p>';
+                return;
+            }
+            let html = '<table><tr><th>Name</th><th>Phone</th><th>Workshop</th><th>Confirmed</th><th>Reminders</th></tr>';
+            purchases.forEach(p => {
+                const confBadge = p.confirmation_sent
+                    ? '<span class="badge badge-success">Yes</span>'
+                    : '<span class="badge badge-warning">Pending</span>';
+                const reminders = p.reminders_sent.length > 0 ? p.reminders_sent.join(', ') : '-';
+                html += `<tr><td>${p.user_name}</td><td>${p.user_phone}</td><td>${p.workshop_id}</td><td>${confBadge}</td><td>${reminders}</td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('purchasesTable').innerHTML = html;
+        }
+
+        function renderNotifications(notifications) {
+            if (!notifications || notifications.length === 0) {
+                document.getElementById('notificationsTable').innerHTML = '<p>No notifications found</p>';
+                return;
+            }
+            let html = '<table><tr><th>Phone</th><th>Type</th><th>Channel</th><th>Status</th><th>Sent At</th></tr>';
+            notifications.forEach(n => {
+                const statusBadge = n.status === 'sent'
+                    ? '<span class="badge badge-success">Sent</span>'
+                    : '<span class="badge badge-danger">Failed</span>';
+                const dt = new Date(n.sent_at).toLocaleString();
+                html += `<tr><td>${n.user_phone}</td><td>${n.notification_type}</td><td>${n.channel}</td><td>${statusBadge}</td><td>${dt}</td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('notificationsTable').innerHTML = html;
+        }
+
+        // Auto-login if credentials exist in session
+        if (adminUsername && adminPassword) {
+            document.getElementById('loginOverlay').style.display = 'none';
+            refreshData();
+        }
+    </script>
+</body>
+</html>
